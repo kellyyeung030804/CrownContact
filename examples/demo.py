@@ -39,4 +39,6 @@ if __name__ == "__main__":
         ]
         for name in ["upper", "mip", "lop"]:
             cmd += ["--" + name, str(root / (name + ".obj"))]
+        if method == "grid":
+            cmd += ["--reference", str(root / "upper.obj")]
         subprocess.run(cmd, check=True)
