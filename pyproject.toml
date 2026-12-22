@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "crowncontact"
+version = "0.1.0"
+description = "Geometric occlusal contact and penetration mapping for registered dental meshes"
+readme = "README.md"
+requires-python = ">=3.11"
+dynamic = ["dependencies"]
+
+[project.scripts]
+crowncontact = "crowncontact.__main__:main"
+
+[tool.setuptools]
+packages = ["crowncontact"]
+
+[tool.setuptools.dynamic]
+dependencies = {file = ["requirements.txt"]}
