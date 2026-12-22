@@ -61,3 +61,32 @@ Research software only. Geometric overlap is not a measurement of occlusal force
 - crowncontact/plot.py — visualizations
 - crowncontact/__main__.py — command-line workflow
 - examples/demo.py and tests/test_geometry.py — synthetic example and regression tests
+
+## Ten measurements against a reference
+
+Install the updated dependencies with `python -m pip install .` from the project root. Use **grid** mode with a reference crown. For example, run the following on already aligned meshes.
+
+~~~sh
+python -m crowncontact --method grid --reference natural.stl --upper baseline.stl --comparison alternative.stl --mip lower.obj --lop lateral.stl --out measurements
+~~~
+
+The optional comparison is a second existing crown. Read **metrics.csv** for one row per candidate and pose. The synthetic demo compares identical surfaces as a sanity check. Surface mode still reports its original measurements separately. No patient observations, combined score, learned parameters or shape search are supplied.
+
+For each pose, use the same grid for both crowns. Let G and E be the reference and candidate contact sets (including penetration). A and B are their projected areas, I is the area of their intersection. Multiply each count by the squared grid spacing s². Missing upper coverage is noncontact. The common evaluation domain is defined above, independently of the alternative. The four penetration measures describe the candidate itself.
+
+| CSV field | Calculation | Interpretation |
+|---|---|---|
+| Ea | abs(A − B) / max(A, B) | Relative area discrepancy |
+| Ed | W₁ / D | Normalized 3D transport distance |
+| Eo | 1 − 2I / (A + B) | Overlap error |
+| recall | I / A | Fraction of reference contact recovered |
+| precision | I / B | Fraction of candidate contact on the reference |
+| dice | 2I / (A + B) | Symmetric overlap |
+| mean_depth_mm | Sum of depths divided by number of penetrating sites | Mean positive depth in mm |
+| max_depth_mm | Largest positive depth | Maximum depth in mm |
+| penetration_mm2 | Number of penetrating sites times s² | Projected area in mm² |
+| estimated_mm3 | Sum of depths times s² | Estimated volume in mm³ |
+
+For Ed, take the **lower** XYZ at each contact site in each set. Assign each set unit total mass, split equally across its sites. W₁ is the minimum total transport cost among all nonnegative flows with these two mass distributions as row and column sums. Cost per unit mass is Euclidean distance in XYZ. D is the diagonal length of the axis-aligned bounding box of **all lower samples in the evaluation domain**, including noncontacts. This uses exact discrete transport (POT), without slice projections. The dense solver stops above 25 million pair costs to limit memory use. A coarser grid changes the sampling and should be disclosed.
+
+For negative vertical gaps, depth is the absolute gap. With no penetration all four penetration measures are zero. With no reference contact, leave Ea, Ed, Eo, recall and Dice blank. Precision then equals zero only when B is positive, otherwise it is blank. When A is positive but B is zero, the three errors are set to one and the three overlap scores to zero by convention. With both sets nonempty and D zero, Ed is blank. Blank fields are undefined, not zero. Lower errors and higher overlap scores indicate closer agreement. Dice and Eo convey the same overlap information.

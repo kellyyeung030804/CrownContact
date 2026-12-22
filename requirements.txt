@@ -3,3 +3,4 @@ numba>=0.61
 scipy>=1.12
 Pillow>=10.2
 vtk>=9.3
+POT>=0.9.5
