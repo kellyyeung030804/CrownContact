@@ -90,6 +90,10 @@ def main():
                 panels.append((name, panel(mesh, o, a.step, n, maps, a.smooth)))
             else:
                 scatter(rows, a.out / f"{name}_lower.png")
+    if a.method == "grid" and a.reference:
+        from .metrics import write_metrics
+
+        write_metrics(a.out / "metrics.csv", z, lo, roi, o, a.step, n, a.tau)
     if panels:
         render(panels, a.out / "upper.png", a.step, n)
 
